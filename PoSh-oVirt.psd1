@@ -13,7 +13,7 @@
 RootModule = 'PoSh-oVirt.psm1'
 
 # Version number of this module.
-ModuleVersion = '4.5.5.1570028'
+ModuleVersion = '4.5.5.1570030'
 
 # Supported PSEditions
 # CompatiblePSEditions = @()
@@ -71,7 +71,7 @@ CLRVersion = '4.0.30319.42000'
 
 # Functions to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no functions to export.
 FunctionsToExport = 'Connect-oVirtServer', 'Convert-FromEpochTime', 'Convert-StringToUTF8', 'Convert-ToEpochTime', 'Convert-oDisk',
-               'Copy-oDisk', 'DisConnect-oVirtServer', 'Export-oDisk', 
+               'Convert-VMwareOvaToOlvmOva', 'Copy-oDisk', 'DisConnect-oVirtServer', 'Export-oDisk', 
                'Export-oDiskImage', 'Export-oTemplate', 'Export-oVM', 
                'Format-WebError', 'Get-AuthenticatedSession', 'Get-oAffinityGroup', 
                'Get-oAffinityLabel', 'Get-oAuthenticationKey', 'Get-oBackup', 
@@ -97,7 +97,7 @@ FunctionsToExport = 'Connect-oVirtServer', 'Convert-FromEpochTime', 'Convert-Str
                'Get-oOpenStackVolumeProvider', 'Get-oOperatingSystem', 
                'Get-oPermission', 'Get-oPermit', 'Get-oQoS', 'Get-oQuota', 
                'Get-oQuotaClusterLimit', 'Get-oReportedDevice', 'Get-oRole', 
-               'Get-oSchedulingPolicy', 'Get-oSchedulingPolicyUnit', 'Get-oSnapshot', 
+               'Get-oSchedulingPolicy', 'Get-oSchedulingPolicyUnit', 'Get-oSnapshot', 'Get-oSshPublicKey', 
                'Get-oStatistic', 'Get-oStep', 'Get-oStorage', 'Get-oStorageConnection', 
                'Get-oStorageConnectionExtension', 'Get-oStorageDomain', 
                'Get-oStorageServerConnection', 'Get-oTag', 'Get-oTemplate', 
@@ -110,15 +110,15 @@ FunctionsToExport = 'Connect-oVirtServer', 'Convert-FromEpochTime', 'Convert-Str
                'Get-oVmReportedDevice', 'Get-oVMSession', 'Get-oVNicProfile', 
                'Get-oVolumeType', 'Get-oWatchDog', 'Get-oWeight', 'Get-SSLTLS', 
                'Import-oDiskImage', 'Import-oVirtCertificate', 'Import-oTemplate', 'Import-VMwareOva',
-               'Invoke-oClusterAction', 'Invoke-oHostSSHCommand', 'Invoke-RunspaceFactory', 
-               'Invoke-oVirtSSHCommand', 'IsAdmin', 'Move-oDisk', 'Move-oVM', 
+               'Invoke-oClusterAction', 'Invoke-oHostSSHCommand', 'Invoke-oVirtSSHCommand', 'Invoke-RunspaceFactory', 
+               'Invoke-WslVirtV2V', 'IsAdmin', 'Move-oDisk', 'Move-oVM', 
                'New-oAffinityGroup', 'New-oAffinityLabel', 'New-oBookmark', 
                'New-oCluster', 'New-oDataCenter', 'New-oDisk', 'New-oDiskAttachment', 
                'New-oEvent', 'New-oEventSubscription', 'New-oFenceAgent', 'New-oGroup', 'New-oHost', 
-               'New-oHostBond', 'New-oiScsiBond', 'New-oIsoFile', 'New-oMacPool', 
-               'New-oNetwork', 'New-oNetworkAttachment', 
+               'New-oHostBond', 'New-oiScsiBond', 'New-oIsoFile', 'New-OlvmOvaFromQcow2', 
+               'New-oMacPool', 'New-oNetwork', 'New-oNetworkAttachment', 
                'New-oNetworkFilterParameter', 'New-oNetworkLabel', 'New-oPermission', 
-               'New-oRole', 'New-oSnapshot', 'New-oStorageDomain', 'New-oTag', 'New-oTagAssignment', 'New-oTemplate', 
+               'New-oRole', 'New-oSnapshot', 'New-oSshPublicKey', 'New-oStorageDomain', 'New-oTag', 'New-oTagAssignment', 'New-oTemplate', 
                'New-oUser', 'New-oVirtLogBundleToMOS', 'New-oVM', 'New-oVmNic', 'New-oVmPool', 'New-oVNicProfile', 
                'Open-oHostFenceUri', 'Open-oHostPutty', 'Open-oVirtPutty', 'Protect-oVirtLogOutput',
                'Remove-oAffinityGroup', 'Remove-oAffinityLabel', 'Remove-oBookmark', 
@@ -128,7 +128,7 @@ FunctionsToExport = 'Connect-oVirtServer', 'Convert-FromEpochTime', 'Convert-Str
                'Remove-oHost', 'Remove-oHostBond', 'Remove-oiScsiBond', 
                'Remove-oMacPool', 'Remove-oNetwork', 'Remove-oNetworkAttachment', 
                'Remove-oNetworkFilterParameter', 'Remove-oNetworkLabel', 
-               'Remove-oPermission', 'Remove-oRole', 'Remove-oSnapshot', 
+               'Remove-oPermission', 'Remove-oRole', 'Remove-oSnapshot', 'Remove-oSshPublicKey', 
                'Remove-oStorageDomain', 'Remove-oTag', 'Remove-oTagAssignment', 'Remove-oTemplate', 'Remove-oUser', 
                'Remove-oVM', 'Remove-oVmNic', 'Remove-oVmPool', 'Remove-oVNicProfile', 
                'Remove-PuttyoHostKeys', 'Restore-oSnapshot', 'Send-Json2oVirt','Set-oAffinityGroup', 
@@ -139,7 +139,7 @@ FunctionsToExport = 'Connect-oVirtServer', 'Convert-FromEpochTime', 'Convert-Str
                'Set-oNetwork', 'Set-oNetworkAttachment', 
                'Set-oNetworkFilterParameter', 'Set-oRole', 'Set-oStorageDomain', 
                'Set-oTag', 'Set-oTemplate', 'Set-oVM', 'Set-oVmNic', 'Set-oVmPool', 
-               'Set-oVMPowerState', 'Set-oVNicProfile', 'Set-SSLTLS', 
+               'Set-oVMPowerState', 'Set-oVNicProfile', 'Set-SSLTLS', 'Show-Module', 
                'Show-oMessageBox', 'Show-oVirtConnection', 'Show-oVMDevices', 
                'Start-oVMConsole', 'Stop-oVMMigration', 'Test-oWebServerSSL', 
                'Write-oProgressPlus'

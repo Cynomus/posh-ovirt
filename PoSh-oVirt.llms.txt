@@ -288,6 +288,87 @@ Can use Wildcard '*' for name
     - PS> Convert-ToEpochTime -DateTime (Get-Date "8/1/2024 12:00:00PM")
     - PS> Convert-ToEpochTime -DateTimeUTC (Get-Date "8/1/2024 12:00:00PM").ToUniversalTime()
 
+- Command: Convert-VMwareOvaToOlvmOva
+  - Purpose: Converts a VMware OVA archive into an OLVM/oVirt-compliant Template or VM OVA offline via WSL2.
+  - Parameters:
+    - Name: -OutputOlvmOva
+      Type: System.String
+      Required: true
+      Description: Destination file path where the final OLVM-compliant .ova archive will be written.
+    - Name: -SourceVMwareOva
+      Type: System.String
+      Required: true
+      Description: Path to the input VMware .ova file on Windows.
+    - Name: -TargetType
+      Type: System.String
+      Required: true
+      Description: Specifies whether the generated OLVM OVF descriptor is formatted as a 'Template' or a 'VM'.
+- 'Template' includes <TemplateType>TEMPLATE</TemplateType> for import under Compute > Templates.
+- 'VM' omits template tags and sets xsi:type="ovirt:VmConfigurationType" for import under Compute > Virtual Machines.
+Defaults to 'Template'.
+    - Name: -CommentText
+      Type: System.String
+      Required: false
+      Description: Optional comment text written to the OVF VirtualSystem/Comment element.
+    - Name: -Debug
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+    - Name: -DescriptionText
+      Type: System.String
+      Required: false
+      Description: Description text written to the OVF VirtualSystem/Description element.
+Defaults to 'Converted VMware OVA via Automated virt-v2v Pipeline'.
+    - Name: -ErrorAction
+      Type: System.Management.Automation.ActionPreference
+      Required: false
+    - Name: -ErrorVariable
+      Type: System.String
+      Required: false
+    - Name: -ImageName
+      Type: System.String
+      Required: false
+      Description: Optional override for the resulting OLVM template/VM name and internal .ovf filename.
+If omitted, the name is extracted from the source OVF/Libvirt metadata or the input .ova filename.
+    - Name: -InformationAction
+      Type: System.Management.Automation.ActionPreference
+      Required: false
+    - Name: -InformationVariable
+      Type: System.String
+      Required: false
+    - Name: -LogPath
+      Type: System.String
+      Required: false
+      Description: Optional custom path for the conversion log file. Defaults to a timestamped log in $env:TEMP\olvm-ova-logs.
+    - Name: -OlvmSystemType
+      Type: System.String
+      Required: false
+      Description: Target OLVM Engine capability token written to vssd:VirtualSystemType (defaults to 'ENGINE 4.4.0.0').
+    - Name: -OutBuffer
+      Type: System.Int32
+      Required: false
+    - Name: -OutVariable
+      Type: System.String
+      Required: false
+    - Name: -PipelineVariable
+      Type: System.String
+      Required: false
+    - Name: -Verbose
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+    - Name: -WarningAction
+      Type: System.Management.Automation.ActionPreference
+      Required: false
+    - Name: -WarningVariable
+      Type: System.String
+      Required: false
+    - Name: -WslDistro
+      Type: System.String
+      Required: false
+      Description: WSL2 Linux distribution to use for conversion (defaults to 'OracleLinux_8_10').
+  - Examples:
+    - PS> Convert-VMwareOvaToOlvmOva -SourceVMwareOva "D:\OVAs\cisco-spaces-connector.ova" -OutputOlvmOva "D:\OVAs\cisco-spaces-olvm.ova" -ImageName "Cisco-Spaces-Connector"
+    - PS> Convert-VMwareOvaToOlvmOva -SourceVMwareOva "D:\OVAs\app.ova" -OutputOlvmOva "D:\OVAs\app-vm.ova" -TargetType VM -ImageName "AppServer01"
+
 - Command: Copy-oDisk
   - Purpose: This function copies an oDisk, on an oVirt Server system to a new storage domain.
   - Parameters:
@@ -5575,6 +5656,55 @@ Can use Wildcard '*'
     - PS> Get-oVM | Get-oSnapshot -oVirtServerName $oVirtServerName -Id $oSnapshotId
     - PS> Get-oVM | Get-oSnapshot -oVirtServerName $oVirtServerName
 
+- Command: Get-oSshPublicKey
+  - Purpose: This function retrieves the oSshPublicKey(s) for an oUser on an oVirt Server system.
+PipedObject should be type(s) oUser.
+  - Parameters:
+    - Name: -PipedObject
+      Type: System.Object
+      Required: true
+      Description: Generic Input to facilitate Piping between Functions
+    - Name: -Debug
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+    - Name: -ErrorAction
+      Type: System.Management.Automation.ActionPreference
+      Required: false
+    - Name: -ErrorVariable
+      Type: System.String
+      Required: false
+    - Name: -InformationAction
+      Type: System.Management.Automation.ActionPreference
+      Required: false
+    - Name: -InformationVariable
+      Type: System.String
+      Required: false
+    - Name: -OutBuffer
+      Type: System.Int32
+      Required: false
+    - Name: -OutVariable
+      Type: System.String
+      Required: false
+    - Name: -PipelineVariable
+      Type: System.String
+      Required: false
+    - Name: -Syncopate
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+      Description: Switch to Syncopate (truncate/abridge) returned data set
+   Not Needed.
+    - Name: -Verbose
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+    - Name: -WarningAction
+      Type: System.Management.Automation.ActionPreference
+      Required: false
+    - Name: -WarningVariable
+      Type: System.String
+      Required: false
+  - Examples:
+    - PS> Get-oUser -oVirtServerName $oVirtServerName | Get-oSshPublicKey
+
 - Command: Get-oStatistic
   - Purpose: This function retrieves the oStatistic(s) on an oVirt Server system.
 PipedObject should be type(s) oDisk|oGlusterBrick|oGlusterVolume|oNumaNode|oHost|oHostNic|oStep|oVM|oVmNic.
@@ -6253,10 +6383,83 @@ The default is 'GET'
     - PS> $Response = Get-oUri -oVirtServerName $oVirtServerName -Method GET -RESTUri /ovirt-engine/api/clusters
 
 - Command: Get-oUser
+  - Purpose: This function retrieves the Users on an oVirt Server system.
   - Parameters:
-    - (none)
+    - Name: -BatchRetrieve
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+      Description: Future Feature, inactive
+    - Name: -CaseSensitive
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+      Description: Switch to search Case Sensitive oVM name(s)
+    - Name: -Debug
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+    - Name: -ErrorAction
+      Type: System.Management.Automation.ActionPreference
+      Required: false
+    - Name: -ErrorVariable
+      Type: System.String
+      Required: false
+    - Name: -Follow
+      Type: System.String[]
+      Required: false
+      Description: Allows requesting Downstream items, Undetermined if I want to use this REST API feature, not used presently
+    - Name: -Id
+      Type: System.String[]
+      Required: false
+      Description: The Id(s) of User(s)
+    - Name: -InformationAction
+      Type: System.Management.Automation.ActionPreference
+      Required: false
+    - Name: -InformationVariable
+      Type: System.String
+      Required: false
+    - Name: -Name
+      Type: System.String[]
+      Required: false
+      Description: The Name(s) of User(s)
+Can use Wildcard '*'
+	I.e. MyDataCen*
+    - Name: -OutBuffer
+      Type: System.Int32
+      Required: false
+    - Name: -OutVariable
+      Type: System.String
+      Required: false
+    - Name: -oVirtServerName
+      Type: System.String
+      Required: false
+      Description: The Name of the target oVirt Server (Oracle Linux Virualtization Manager)(OLVM) system
+    - Name: -PipedObject
+      Type: System.Object
+      Required: false
+      Description: Generic Input to facilitate Piping between Functions
+    - Name: -PipelineVariable
+      Type: System.String
+      Required: false
+    - Name: -Syncopate
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+      Description: Switch to Syncopate (truncate/abridge) returned data set
+    - Name: -Uid
+      Type: System.Uri[]
+      Required: false
+      Description: Uid
+    - Name: -Verbose
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+    - Name: -WarningAction
+      Type: System.Management.Automation.ActionPreference
+      Required: false
+    - Name: -WarningVariable
+      Type: System.String
+      Required: false
   - Examples:
-    - PS> Get-oUser  # fill required parameters
+    - PS> Get-oUser -oVirtServerName $oVirtServerName -Name $oUser
+    - PS> Get-oUser -oVirtServerName $oVirtServerName -Id $oUserId
+    - PS> Get-oUser -oVirtServerName $oVirtServerName
 
 - Command: Get-oUserOption
   - Purpose: This function retrieves the oUserOption(s) on an oVirt Server system.
@@ -6315,11 +6518,6 @@ Omits some calculated properties, and most methods in exchange for rapid retriev
       Required: true
       Description: Specifies the PoSh-oVirt resource class type to query. Valid values are:
 oCluster, oDataCenter, oDisk, oHost, oNetwork, oStorageDomain, oTemplate, and oVM.
-    - Name: -Property
-      Type: System.String[]
-      Required: true
-      Description: Specifies one or more property names (including dot-notation paths such as 'cluster.name'
-or 'cpu.topology.cores') to return. The 'id' and 'Engine' properties are always included.
     - Name: -Debug
       Type: System.Management.Automation.SwitchParameter
       Required: false
@@ -6358,6 +6556,11 @@ $global:oVirtConnections. Defaults to all active connections if omitted.
     - Name: -PipelineVariable
       Type: System.String
       Required: false
+    - Name: -Property
+      Type: System.String[]
+      Required: false
+      Description: Specifies one or more property names (including dot-notation paths such as 'cluster.name'
+or 'cpu.topology.cores') to return. The 'id' and 'Engine' properties are always included.
     - Name: -Search
       Type: System.String
       Required: false
@@ -6974,7 +7177,7 @@ Can use Wildcard '*'
       Type: System.Management.Automation.SwitchParameter
       Required: false
       Description: Switch to Syncopate (truncate/abridge) returned data set
-Disables returning "initialization" and "tpm_enabled" properties for oVM objects, resulting in much faster retrieval when not required
+Disables returning "initialization", "tpm_enabled", and "console" properties for oVM objects, resulting in much faster retrieval when not required
     - Name: -Uid
       Type: System.Uri[]
       Required: false
@@ -8692,8 +8895,76 @@ Get-Variable -Scope Local | Where-Object {
   - Examples:
     - PS> $OtherVariables = [Hashtable]::Synchronized(@{
 
+- Command: Invoke-WslVirtV2V
+  - Purpose: Converts a VMware VMDK disk image to QCOW2 or RAW format for OLVM/oVirt using virt-v2v inside WSL2.
+  - Parameters:
+    - Name: -WindowsOutputDir
+      Type: System.String
+      Required: true
+      Description: The destination directory on Windows where the converted disk image will be saved.
+The directory is created automatically if it does not already exist.
+    - Name: -WindowsVmdkPath
+      Type: System.String
+      Required: true
+      Description: The full path to the extracted source VMware .vmdk file on Windows.
+    - Name: -Debug
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+    - Name: -ErrorAction
+      Type: System.Management.Automation.ActionPreference
+      Required: false
+    - Name: -ErrorVariable
+      Type: System.String
+      Required: false
+    - Name: -IncludeVirtioWin
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+      Description: Downloads and stages the Fedora virtio-win ISO (/usr/share/virtio-win/virtio-win.iso) inside WSL
+so virt-v2v can inject VirtIO storage and network drivers into Windows guest VMs.
+    - Name: -InformationAction
+      Type: System.Management.Automation.ActionPreference
+      Required: false
+    - Name: -InformationVariable
+      Type: System.String
+      Required: false
+    - Name: -LogPath
+      Type: System.String
+      Required: false
+    - Name: -OutBuffer
+      Type: System.Int32
+      Required: false
+    - Name: -OutputFormat
+      Type: System.String
+      Required: false
+      Description: The target virtual disk format for OLVM/oVirt. Valid values are 'qcow2' and 'raw'.
+Defaults to 'qcow2'.
+    - Name: -OutVariable
+      Type: System.String
+      Required: false
+    - Name: -PipelineVariable
+      Type: System.String
+      Required: false
+    - Name: -Verbose
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+    - Name: -WarningAction
+      Type: System.Management.Automation.ActionPreference
+      Required: false
+    - Name: -WarningVariable
+      Type: System.String
+      Required: false
+    - Name: -WslDistro
+      Type: System.String
+      Required: false
+      Description: The name of the WSL2 Linux distribution to use for running virt-v2v (e.g., 'OracleLinux_8_10', 'OracleLinux_9_5', 'Ubuntu').
+If not installed locally, the function attempts to install it via 'wsl --install'.
+Defaults to 'OracleLinux_8_10'.
+  - Examples:
+    - PS> Invoke-WslVirtV2V -WindowsVmdkPath "C:\Temp\ExtractedOVA\disk1.vmdk" -WindowsOutputDir "C:\Temp\Converted"
+    - PS> Invoke-WslVirtV2V -WindowsVmdkPath "D:\OVAs\Win2022\sys.vmdk" -WindowsOutputDir "D:\Out" -WslDistro "Ubuntu" -OutputFormat "raw" -IncludeVirtioWin
+
 - Command: IsAdmin
-  - Purpose: IsAdmin
+  - Purpose: Get-IsAdmin [<CommonParameters>]
   - Parameters:
     - (none)
   - Examples:
@@ -10875,6 +11146,190 @@ Default is (Get-Date).ToString("yyyy-MM-dd_HH-mm-ss.ffff")
     - PS> dir C:\WinPE | New-IsoFile -OutPath c:\temp\WinPE.iso -BootFile "${Env:ProgramFiles(x86)}\Windows Kits\10\Assessment and Deployment Kit\Deployment Tools\amd64\Oscdimg\efisys.bin" -Media DVDPLUSR -Title "WinPE"
     - PS> $SourceDirectory = "Z:\ISOFiles\ISO_001"
 
+- Command: New-OlvmOvaFromQcow2
+  - Purpose: Generates an OLVM/oVirt-compliant OVA from a primary local QCOW2 file and optional supplemental data drives.
+  - Parameters:
+    - Name: -ImageName
+      Type: System.String
+      Required: true
+      Description: The internal name assigned to the VM/Template and used for filenames.
+    - Name: -OutputOlvmOva
+      Type: System.String
+      Required: true
+      Description: Destination file path where the final OLVM-compliant .ova archive will be written.
+    - Name: -SourceQcow2
+      Type: System.String
+      Required: true
+      Description: Path to the primary input source .qcow2 disk image (OS/boot drive) on Windows.
+    - Name: -AllowDirtyDisk
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+      Description: Switch. Overrides the QCOW2 dirty-bit safety check and allows packaging an image whose dirty flag is set.
+    - Name: -Architecture
+      Type: System.String
+      Required: false
+      Description: Valid options "x86_64", "ppc64", "s390x"
+Default is likely based on the OS type selected. This Parameter may go away.
+    - Name: -BiosTypeProfile
+      Type: System.String
+      Required: false
+      Description: Target firmware platform execution abstraction layout type.
+Options: Legacy (SeaBIOS), EFI (OVMF).
+Defaults to 'EFI (OVMF)' for Windows 10/11/2016/2019/2022/2025 profiles, and 'Legacy (SeaBIOS)' for all other OS profiles unless explicitly specified.
+    - Name: -CommentText
+      Type: System.String
+      Required: false
+      Description: Optional comment text written to the OVF VirtualSystem/Comment element.
+    - Name: -ConsoleProtocol
+      Type: System.String
+      Required: false
+      Description: Specifies the graphical remote rendering protocol for console interactions.
+Options: vnc, spice. Defaults to 'vnc'.
+    - Name: -CoresPerSocket
+      Type: System.Int32
+      Required: false
+      Description: Virtual cores assigned per socket. Defaults to 1.
+    - Name: -CpuPinningPolicy
+      Type: System.String
+      Required: false
+      Description: Defines the scheduler policy mapping for CPU execution cycles.
+Options: None, Manual, Exclusive. Defaults to 'None'.
+    - Name: -CustomCpuName
+      Type: System.String
+      Required: false
+      Description: Explicit named string to override cluster CPU defaults (e.g., 'Intel CascadeLake-Server' or 'HostPassthrough').
+    - Name: -Debug
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+    - Name: -DescriptionText
+      Type: System.String
+      Required: false
+      Description: Description text written to the OVF VirtualSystem/Description element.
+    - Name: -DiskInterfaceProfile
+      Type: System.String
+      Required: false
+      Description: The storage architecture interface bus type assigned to virtual disks.
+Options: VirtIO-SCSI, VirtIO (Block). Defaults to 'VirtIO'.
+    - Name: -ErrorAction
+      Type: System.Management.Automation.ActionPreference
+      Required: false
+    - Name: -ErrorVariable
+      Type: System.String
+      Required: false
+    - Name: -InformationAction
+      Type: System.Management.Automation.ActionPreference
+      Required: false
+    - Name: -InformationVariable
+      Type: System.String
+      Required: false
+    - Name: -ManualOsId
+      Type: System.Int32
+      Required: false
+      Description: Explicit oVirt Operating System ID integer token used only if OsDisplayName is set to 'Custom Manual Token'.
+    - Name: -ManualOvfOsId
+      Type: System.Int32
+      Required: false
+      Description: Explicit OVF framework Operating System ID integer token used only if OsDisplayName is set to 'Custom Manual Token'.
+    - Name: -MemoryMB
+      Type: System.Int32
+      Required: false
+      Description: Total memory in MegaBytes. Constrained via ValidateRange between 512MB and 2TB. Defaults to 4096.
+    - Name: -NicNetworkNames
+      Type: System.String[]
+      Required: false
+      Description: An array of logical virtual network card identifiers to build in the hardware description.
+    - Name: -OlvmSystemType
+      Type: System.String
+      Required: false
+      Description: Target OLVM Engine capability token written to vssd:VirtualSystemType. Defaults to 'ENGINE 4.4.0.0'.
+    - Name: -OsDisplayName
+      Type: System.String
+      Required: false
+      Description: The operating system environment description profile. Mapped values drive underlying oVirt IDs (ovirt:id) and default firmware profiles automatically.
+Supports all official OLVM Engine OS display names via tab-completion (e.g., Oracle Linux 10.x x64, Oracle Linux 9.x x64, Oracle Linux 8.x x64, Red Hat Enterprise Linux 9.x x64, RockyLinux 9.x x64, AlmaLinux 9.x x64, Ubuntu Bionic Beaver LTS+, Windows 2025, Windows 2022, Windows 2019 x64, Windows 2016 x64, Windows 11, Windows 10 x64) as well as backward-compatible short aliases (e.g., Oracle Linux 9, Rocky Linux 9, Red Hat Enterprise Linux 9, Windows 2022 x64, Generic Linux) or 'Custom Manual Token'.
+Defaults to 'Generic Linux'.
+    - Name: -OutBuffer
+      Type: System.Int32
+      Required: false
+    - Name: -OutVariable
+      Type: System.String
+      Required: false
+    - Name: -PipelineVariable
+      Type: System.String
+      Required: false
+    - Name: -SocketsCount
+      Type: System.Int32
+      Required: false
+      Description: Total virtual CPU sockets. Defaults to 1.
+    - Name: -Sparsify
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+      Description: Switch. If set, leverages Qemu-Image (if installed) or WSL2 to compress and sparsify all QCOW2 images using qemu-img before archive generation.
+
+Qemu-Image:
+    Windows builds maintained by Stefan Weil, which are linked from the official QEMU website.
+        https://www.qemu.org/download/
+        QEMU Windows 64-bit installers: https://qemu.eu/w64/
+    Installation in User scope via PowerShell:
+        winget show --id cloudbase.qemu-img --exact
+        winget install --id cloudbase.qemu-img --exact --scope user
+        Caution: This package is based on QEMU 2.3.0, which is considerably older than current QEMU releases.
+            Better to use the links above for the most recent version.
+        
+WSL2:
+    WSL2 (Windows Subsystem for Linux version 2) is a Microsoft technology that allows Linux distributions, such as Ubuntu and Debian, 
+        to run directly within Windows, supporting Linux command-line utilities, filesystem operations, and applications.
+    For this PowerShell QCOW2/OVA automation, WSL2 provides access to Linux utilities such as:
+        qemu-img: QCOW2 conversion and zero-block sparsification.
+        virt-sparsify: Filesystem-aware disk sparsification.
+        qemu-img check: QCOW2 integrity checking.
+    Installation:
+        Open PowerShell as Administrator
+        wsl --install
+    Verify installation:
+        wsl --status
+    List installed distributions:
+        wsl --list --verbose
+    - Name: -SupplementalQcow2
+      Type: System.String[]
+      Required: false
+      Description: Optional array of paths to additional .qcow2 disk images to include as sequential supplemental data drives.
+    - Name: -TargetType
+      Type: System.String
+      Required: false
+      Description: Specifies whether the generated OLVM OVF descriptor is formatted as a 'Template' or a 'VM'.
+Options: Template, VM. Defaults to 'Template'.
+    - Name: -ThreadsPerCpu
+      Type: System.Int32
+      Required: false
+      Description: Virtual threads per core. Defaults to 1.
+    - Name: -TimeZone
+      Type: System.String
+      Required: false
+      Description: Guest operating system hardware clock timezone string written to the OVF <TimeZone> element.
+Defaults automatically to 'GMT Standard Time' for Windows OS profiles and 'Etc/GMT' for Linux/other OS profiles unless explicitly specified.
+Windows guests require Windows timezone keys (e.g., 'GMT Standard Time', 'Eastern Standard Time', 'Central Standard Time', 'Mountain Standard Time', 'Pacific Standard Time'). Linux/Unix guests require IANA tzdata names (e.g., 'Etc/GMT', 'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'UTC').
+    - Name: -VcpuCount
+      Type: System.Int32
+      Required: false
+      Description: Total virtual CPUs to configure. Defaults to 1.
+    - Name: -Verbose
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+    - Name: -WarningAction
+      Type: System.Management.Automation.ActionPreference
+      Required: false
+    - Name: -WarningVariable
+      Type: System.String
+      Required: false
+    - Name: -WslDistro
+      Type: System.String
+      Required: false
+      Description: The WSL2 Linux distribution used if -Sparsify is requested. Defaults to 'OracleLinux_8_10'.
+  - Examples:
+    - PS> New-OlvmOvaFromQcow2 -SourceQcow2 "C:\VMs\ol9-base.qcow2" -OutputOlvmOva "D:\Exports\ol9-template.ova" -ImageName "OL9_Prod_Template" -OsDisplayName "Oracle Linux 9" -BiosTypeProfile "EFI (OVMF)"
+    - PS> New-OlvmOvaFromQcow2 -SourceQcow2 "C:\VMs\win2022.qcow2" -SupplementalQcow2 @("C:\VMs\win2022-data1.qcow2", "C:\VMs\win2022-data2.qcow2") -OutputOlvmOva "D:\Exports\win2022-app.ova" -ImageName "Win2022_AppServer" -OsDisplayName "Windows 2022 x64" -MemoryMB 16384 -DiskInterfaceProfile "VirtIO-SCSI" -Sparsify
+
 - Command: New-oMacPool
   - Purpose: This function creates an oMacPool on an oVirt system
   - Parameters:
@@ -11973,6 +12428,77 @@ For including only a sub-set of disks in the snapshots. Note that disks which ar
       Required: false
   - Examples:
     - PS> New-oSnapshot -oVirtServerName $oVirtServerName -Description "MySnapShot" -oVM "oVMName" -oDiskAttachmentId 'oDiskAttachmentId' -DontSaveMemory
+
+- Command: New-oSshPublicKey
+  - Purpose: This function assigns an oSshPublicKey to an oUser on an oVirt system
+  - Parameters:
+    - Name: -Id
+      Type: System.String
+      Required: true
+      Description: The Id of the oUser
+    - Name: -Name
+      Type: System.Object
+      Required: true
+      Description: The Name of the oUser
+   NOTE: This is a bad idea to use, since oVirt allows many oUser with the same name.
+   However if the $oUser VIObject is provided instead of a string name, it will be specific.
+    - Name: -SshPublicKey
+      Type: System.String
+      Required: true
+      Description: The oSshPublicKey String
+    - Name: -Uid
+      Type: System.String
+      Required: true
+      Description: The Uid of the oUser
+    - Name: -Confirm
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+    - Name: -Debug
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+    - Name: -ErrorAction
+      Type: System.Management.Automation.ActionPreference
+      Required: false
+    - Name: -ErrorVariable
+      Type: System.String
+      Required: false
+    - Name: -InformationAction
+      Type: System.Management.Automation.ActionPreference
+      Required: false
+    - Name: -InformationVariable
+      Type: System.String
+      Required: false
+    - Name: -OutBuffer
+      Type: System.Int32
+      Required: false
+    - Name: -OutVariable
+      Type: System.String
+      Required: false
+    - Name: -oVirtServerName
+      Type: System.String
+      Required: false
+      Description: The Name of the target oVirt Server (Oracle Linux Virualtization Manager)(OLVM) system
+    - Name: -PipelineVariable
+      Type: System.String
+      Required: false
+    - Name: -Verbose
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+    - Name: -WarningAction
+      Type: System.Management.Automation.ActionPreference
+      Required: false
+    - Name: -WarningVariable
+      Type: System.String
+      Required: false
+    - Name: -WhatIf
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+  - Examples:
+    - PS> New-oSshPublicKey -Name "oUserName" -oVirtServerName $oVirtServerName -SshPublicKey $SshPublicKeySting
+    - PS> $oUser | New-oSshPublicKey -SshPublicKey $SshPublicKeySting
+    - PS> New-oSshPublicKey -Name $oUser -SshPublicKey $SshPublicKeySting
+    - PS> New-oSshPublicKey -Id $oUser.Id -oVirtServerName $oUser.oVirtServer -SshPublicKey $SshPublicKeySting
+    - PS> New-oSshPublicKey -Uid $oUser.Uid -SshPublicKey $SshPublicKeySting
 
 - Command: New-oStorageDomain
   - Purpose: This function creates a new oStorageDomain, on an oVirt Server system.
@@ -15531,6 +16057,67 @@ Can use Wildcard '*'
   - Examples:
     - PS> Remove-oSnapshot -oSnapshot $oSnapshot
     - PS> Remove-oSnapshot -Uid $oSnapshot.Uid
+
+- Command: Remove-oSshPublicKey
+  - Purpose: This function Permanently Removes the provided oSshPublicKey from an oUser on an oVirt system
+  - Parameters:
+    - Name: -oSshPublicKey
+      Type: System.Object
+      Required: true
+      Description: The oSshPublicKey Object
+Can use Wildcard '*'
+	I.e. MyIte*
+    - Name: -Uid
+      Type: System.String
+      Required: true
+      Description: The Uid(s) of oSshPublicKey(s)
+    - Name: -Confirm
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+    - Name: -Debug
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+    - Name: -ErrorAction
+      Type: System.Management.Automation.ActionPreference
+      Required: false
+    - Name: -ErrorVariable
+      Type: System.String
+      Required: false
+    - Name: -InformationAction
+      Type: System.Management.Automation.ActionPreference
+      Required: false
+    - Name: -InformationVariable
+      Type: System.String
+      Required: false
+    - Name: -OutBuffer
+      Type: System.Int32
+      Required: false
+    - Name: -OutVariable
+      Type: System.String
+      Required: false
+    - Name: -PipelineVariable
+      Type: System.String
+      Required: false
+    - Name: -RunAsync
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+      Description: Execute a task asynchronously (without waiting for completion), and return a task instead of the regular output
+    - Name: -Verbose
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+    - Name: -WarningAction
+      Type: System.Management.Automation.ActionPreference
+      Required: false
+    - Name: -WarningVariable
+      Type: System.String
+      Required: false
+    - Name: -WhatIf
+      Type: System.Management.Automation.SwitchParameter
+      Required: false
+  - Examples:
+    - PS> Remove-oSshPublicKey -oSshPublicKey $oSshPublicKey
+    - PS> Remove-oSshPublicKey -Uid $oSshPublicKey.Uid
+    - PS> $oUser | Get-oSshPublicKey | Remove-oSshPublicKey
 
 - Command: Remove-oStorageDomain
   - Purpose: This function Permanently Removes the provided oStorageDomain(s) from an oVirt system
@@ -20137,6 +20724,13 @@ Can use Wildcard '*'
       Required: false
   - Examples:
     - PS> Set-SSLTLS -Protocol 'Ssl3,Tls12,Tls13'
+
+- Command: Show-Module
+  - Purpose: Checks loaded module version against latest released build version.
+  - Parameters:
+    - (none)
+  - Examples:
+    - PS> Show-Module
 
 - Command: Show-oMessageBox
   - Purpose: Pops up a Dialog box to get a button selection from user.
